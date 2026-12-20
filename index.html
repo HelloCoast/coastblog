@@ -886,6 +886,11 @@
             .about-section {
                 animation: none;
             }
+            .blob,
+            .spiral-ring,
+            .soundwave-bar {
+                animation: none;
+            }
         }
 
         /* ==================== 返回顶部按钮 - 玻璃风格 ==================== */
@@ -932,6 +937,163 @@
         [data-theme="dark"] #backToTop:hover {
             background: rgba(129, 140, 248, 0.25);
             box-shadow: 0 6px 20px rgba(129, 140, 248, 0.25);
+        }
+
+        /* ==================== ignoredone 风格：融球 · 螺旋扩散 · 毛玻璃音波 · 双螺旋 ==================== */
+
+        /* 融球（morphing blob）：多个模糊色块缓慢变形漂移，JS 驱动 wrapper 跟随指针 */
+        .blob-container {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .blob-wrap {
+            position: absolute;
+            will-change: transform;
+        }
+        .blob {
+            position: absolute;
+            inset: 0;
+            border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+            filter: blur(48px);
+            opacity: 0.55;
+            will-change: transform, border-radius;
+        }
+        .blob-wrap.w1 { left: -8%; top: -10%; width: 42vmin; height: 42vmin; }
+        .blob-wrap.w2 { right: -6%; top: 8%; width: 34vmin; height: 34vmin; }
+        .blob-wrap.w3 { left: 22%; bottom: -12%; width: 26vmin; height: 26vmin; }
+        .blob-1 {
+            background: radial-gradient(circle at 30% 30%, #818cf8, #4f46e5 70%);
+            animation: blobMorph1 16s ease-in-out infinite alternate,
+                       blobDrift1 22s ease-in-out infinite alternate;
+        }
+        .blob-2 {
+            background: radial-gradient(circle at 60% 35%, #a78bfa, #7c3aed 75%);
+            animation: blobMorph2 19s ease-in-out infinite alternate,
+                       blobDrift2 26s ease-in-out infinite alternate;
+        }
+        .blob-3 {
+            background: radial-gradient(circle at 40% 40%, #c4b5fd, #6d28d9 80%);
+            opacity: 0.4;
+            animation: blobMorph3 13s ease-in-out infinite alternate,
+                       blobDrift3 20s ease-in-out infinite alternate;
+        }
+        [data-theme="dark"] .blob { opacity: 0.32; }
+        @keyframes blobMorph1 {
+            0%   { border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; }
+            50%  { border-radius: 55% 45% 38% 62% / 58% 38% 62% 42%; }
+            100% { border-radius: 38% 62% 45% 55% / 63% 57% 43% 37%; }
+        }
+        @keyframes blobMorph2 {
+            0%   { border-radius: 55% 45% 38% 62% / 58% 38% 62% 42%; }
+            50%  { border-radius: 40% 60% 62% 40% / 45% 60% 40% 55%; }
+            100% { border-radius: 46% 54% 42% 58% / 52% 46% 54% 48%; }
+        }
+        @keyframes blobMorph3 {
+            0%   { border-radius: 38% 62% 45% 55% / 63% 57% 43% 37%; }
+            50%  { border-radius: 60% 40% 55% 45% / 40% 62% 38% 60%; }
+            100% { border-radius: 48% 52% 58% 42% / 55% 42% 58% 45%; }
+        }
+        @keyframes blobDrift1 { from { transform: translate(0, 0) scale(1); } to { transform: translate(6vmin, 4vmin) scale(1.12); } }
+        @keyframes blobDrift2 { from { transform: translate(0, 0) scale(1.05); } to { transform: translate(-5vmin, 6vmin) scale(0.92); } }
+        @keyframes blobDrift3 { from { transform: translate(0, 0) scale(0.95); } to { transform: translate(7vmin, -5vmin) scale(1.15); } }
+
+        /* 螺旋扩散：从中心向外扩散的旋转光环 */
+        .spiral-ring {
+            position: absolute;
+            left: 50%; top: 50%;
+            width: 30vmin; height: 30vmin;
+            margin: -15vmin 0 0 -15vmin;
+            border-radius: 50%;
+            border: 2px dashed rgba(255, 255, 255, 0.35);
+            pointer-events: none;
+            z-index: 0;
+            animation: spiralExpand 7s linear infinite;
+        }
+        .spiral-ring.r2 { animation-duration: 11s; animation-delay: -4s; border-style: dotted; opacity: 0.7; }
+        @keyframes spiralExpand {
+            0%   { transform: scale(0.25) rotate(0deg); opacity: 0; }
+            18%  { opacity: 0.8; }
+            100% { transform: scale(1.6) rotate(220deg); opacity: 0; }
+        }
+
+        /* 点击生成的螺旋扩散环 */
+        .click-ring {
+            position: absolute;
+            width: 24vmin; height: 24vmin;
+            margin: -12vmin 0 0 -12vmin;
+            border-radius: 50%;
+            border: 2px dashed rgba(255, 255, 255, 0.5);
+            pointer-events: none;
+            z-index: 0;
+            animation: spiralExpand 2.6s ease-out forwards;
+        }
+
+        /* 液态玻璃自定义指针：隐藏原生光标，玻璃元素跟随鼠标
+           （SVG feDisplacementMap 边缘折射，位移图由 JS 画布动态生成并带轻微摆动） */
+        .liquid-cursor {
+            position: fixed;
+            top: 0; left: 0;
+            width: 64px; height: 64px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            box-shadow:
+                inset 0 1px 1px rgba(255, 255, 255, 0.45),
+                0 8px 24px rgba(31, 41, 55, 0.18);
+            /* 液态玻璃边缘扭曲：feDisplacementMap 折射背后的背景；
+               blur 必须保持极轻（0.25px），否则折射被模糊抹平只剩磨砂感；
+               不支持 url() 滤镜引用的浏览器自动回退为普通磨砂模糊 */
+            -webkit-backdrop-filter: blur(0.25px) contrast(1.2) brightness(1.05) saturate(1.45) url(#liquidCursorFilter);
+            backdrop-filter: blur(0.25px) contrast(1.2) brightness(1.05) saturate(1.45) url(#liquidCursorFilter);
+            will-change: transform;
+        }
+        body.cursor-on .liquid-cursor { opacity: 1; }
+        /* 接管整个页面的原生光标（含按钮/链接等显式声明 cursor 的元素） */
+        body.cursor-active,
+        body.cursor-active * {
+            cursor: none !important;
+        }
+
+        /* 毛玻璃音波：磨砂面板里的均衡器音柱 */
+        .soundwave {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 6px;
+            height: 44px;
+            margin: 0 auto 2.2rem;
+            padding: 8px 18px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            -webkit-backdrop-filter: blur(10px) saturate(1.4) brightness(1.08) url(#lgPill);
+            backdrop-filter: blur(10px) saturate(1.4) brightness(1.08) url(#lgPill);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+        }
+        [data-theme="dark"] .soundwave {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.18);
+        }
+        .soundwave-bar {
+            width: 5px;
+            height: 28px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #ffffff, rgba(255, 255, 255, 0.35));
+            transform-origin: bottom;
+            animation: waveBar 1.1s ease-in-out infinite;
+        }
+        [data-theme="dark"] .soundwave-bar {
+            background: linear-gradient(180deg, #c7d2fe, rgba(129, 140, 248, 0.3));
+        }
+        @keyframes waveBar {
+            0%, 100% { transform: scaleY(0.25); }
+            50%      { transform: scaleY(1); }
         }
 
         /* ==================== 通用动画 ==================== */
@@ -1070,6 +1232,18 @@
         <!-- 粒子背景 -->
         <div class="cover-particles" id="particles"></div>
 
+        <!-- 融球背景（ignoredone 风格，JS 跟随指针） -->
+        <div class="blob-container" id="blobContainer">
+            <div class="blob-wrap w1"><div class="blob blob-1"></div></div>
+            <div class="blob-wrap w2"><div class="blob blob-2"></div></div>
+            <div class="blob-wrap w3"><div class="blob blob-3"></div></div>
+        </div>
+
+        <!-- 螺旋扩散光环 -->
+        <div class="spiral-ring"></div>
+        <div class="spiral-ring r2"></div>
+        <div id="clickRings"></div>
+
         <!-- 左上角"关于我"按钮 -->
         <button class="cover-about-btn" id="coverAboutBtn">
             <span class="icon">🎉</span> 关于我
@@ -1084,6 +1258,8 @@
             <h1 class="cover-title">Coastの博客</h1>
             <p class="cover-subtitle">记录思考 · 分享快乐 · 探索未知</p>
             <div class="cover-divider"></div>
+            <!-- 毛玻璃音波 -->
+            <div class="soundwave" id="coverSoundwave" aria-hidden="true"></div>
         </div>
 
         <!-- 向上滑动提示 -->
@@ -1319,6 +1495,182 @@
                 }
             }
             createParticles();
+
+            // ==================== 毛玻璃音波 ====================
+            function createSoundwave() {
+                const container = document.getElementById("coverSoundwave");
+                if (!container) return;
+                const count = 14;
+                for (let i = 0; i < count; i++) {
+                    const bar = document.createElement("span");
+                    bar.className = "soundwave-bar";
+                    bar.style.animationDuration = (0.8 + Math.random() * 0.9).toFixed(2) + "s";
+                    bar.style.animationDelay = (Math.random() * 1.2).toFixed(2) + "s";
+                    container.appendChild(bar);
+                }
+            }
+            createSoundwave();
+
+            // ==================== 交互封面：融球跟随指针 · 点击螺旋扩散 · 自定义指针 ====================
+            (function initInteractiveCover() {
+                const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+                const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+                if (!finePointer.matches || reducedMotion.matches) return;
+
+                document.body.classList.add('cursor-active');
+                const coverSection = document.getElementById('coverSection');
+                const clickRings = document.getElementById('clickRings');
+
+                // 液态玻璃自定义指针：单个玻璃元素替代小圆点 + 圆环，
+                // 以缓动跟随鼠标，悬停可交互元素时轻微放大
+                const cursor = document.createElement('div');
+                cursor.className = 'liquid-cursor';
+                document.body.appendChild(cursor);
+                document.body.classList.add('cursor-on');
+
+                // 液态玻璃位移图：shuding/liquid-glass 方案（SVG feDisplacementMap + 画布生成的圆形边缘折射图）
+                const RING_SIZE = 64;
+                const SVGNS = 'http://www.w3.org/2000/svg';
+                const filterSvg = document.createElementNS(SVGNS, 'svg');
+                filterSvg.setAttribute('width', '0');
+                filterSvg.setAttribute('height', '0');
+                filterSvg.style.cssText = 'position:fixed;top:0;left:0;pointer-events:none;z-index:9998;';
+                const filterDefs = document.createElementNS(SVGNS, 'defs');
+                const lgFilter = document.createElementNS(SVGNS, 'filter');
+                lgFilter.setAttribute('id', 'liquidCursorFilter');
+                lgFilter.setAttribute('filterUnits', 'userSpaceOnUse');
+                lgFilter.setAttribute('color-interpolation-filters', 'sRGB');
+                lgFilter.setAttribute('x', '0');
+                lgFilter.setAttribute('y', '0');
+                lgFilter.setAttribute('width', RING_SIZE);
+                lgFilter.setAttribute('height', RING_SIZE);
+                const feImg = document.createElementNS(SVGNS, 'feImage');
+                feImg.setAttribute('id', 'liquidCursorMap');
+                feImg.setAttribute('width', RING_SIZE);
+                feImg.setAttribute('height', RING_SIZE);
+                const feDisp = document.createElementNS(SVGNS, 'feDisplacementMap');
+                feDisp.setAttribute('in', 'SourceGraphic');
+                feDisp.setAttribute('in2', 'liquidCursorMap');
+                feDisp.setAttribute('xChannelSelector', 'R');
+                feDisp.setAttribute('yChannelSelector', 'G');
+                lgFilter.appendChild(feImg);
+                lgFilter.appendChild(feDisp);
+                filterDefs.appendChild(lgFilter);
+                filterSvg.appendChild(filterDefs);
+                document.body.appendChild(filterSvg);
+
+                const mapCanvas = document.createElement('canvas');
+                mapCanvas.width = RING_SIZE;
+                mapCanvas.height = RING_SIZE;
+                const mapCtx = mapCanvas.getContext('2d');
+
+                function smoothStep(a, b, t) {
+                    t = Math.max(0, Math.min(1, (t - a) / (b - a)));
+                    return t * t * (3 - 2 * t);
+                }
+                function renderLiquidMap(now) {
+                    const w = RING_SIZE, h = RING_SIZE;
+                    const img = mapCtx.createImageData(w, h);
+                    const px = img.data;
+                    // 摆动让 rim 半径轻微呼吸
+                    const wobble = 0.014 * Math.sin(now * 0.0016) + 0.007 * Math.sin(now * 0.0043 + 1.7);
+                    // 圆形玻璃的折射必须发生在盘内边缘（rim 带）：中心不动，
+                    // 越靠近圆周，背景被向外"拉伸"越多，形成厚玻璃边缘的液态折射。
+                    // （旧版位移场在圆内恒为 0、折射只发生在圆外被裁剪掉的角落，等于空操作）
+                    const RIM_IN = 0.34, RIM_OUT = 0.5;
+                    const STRENGTH = 8; // rim 处最大折射位移（px）
+                    const raw = new Float32Array(w * h * 2);
+                    let maxScale = 0;
+                    for (let y = 0; y < h; y++) {
+                        for (let x = 0; x < w; x++) {
+                            const ix = x / w - 0.5;
+                            const iy = y / h - 0.5;
+                            const r = Math.sqrt(ix * ix + iy * iy);
+                            const t = smoothStep(RIM_IN, RIM_OUT + wobble, r);
+                            const dx = (ix / 0.5) * t * STRENGTH;
+                            const dy = (iy / 0.5) * t * STRENGTH;
+                            if (Math.abs(dx) > maxScale) maxScale = Math.abs(dx);
+                            if (Math.abs(dy) > maxScale) maxScale = Math.abs(dy);
+                            const k = (y * w + x) * 2;
+                            raw[k] = dx;
+                            raw[k + 1] = dy;
+                        }
+                    }
+                    maxScale = Math.max(maxScale, 1);
+                    for (let i = 0, k = 0; i < px.length; i += 4, k += 2) {
+                        px[i] = (raw[k] / (maxScale * 2) + 0.5) * 255;
+                        px[i + 1] = (raw[k + 1] / (maxScale * 2) + 0.5) * 255;
+                        px[i + 2] = 0;
+                        px[i + 3] = 255;
+                    }
+                    mapCtx.putImageData(img, 0, 0);
+                    const dataUrl = mapCanvas.toDataURL();
+                    feImg.setAttribute('href', dataUrl);
+                    feImg.setAttributeNS('http://www.w3.org/1999/xlink', 'href', dataUrl);
+                    feDisp.setAttribute('scale', (maxScale * 2).toString());
+                }
+
+                let mx = window.innerWidth / 2, my = window.innerHeight / 2;
+                let rx = mx, ry = my;
+                let ringScale = 1, ringScaleTarget = 1, lastMapRender = 0;
+
+                const INTERACTIVE_SEL = 'button, a, .post-card, .cover-avatar, .tab-btn, .detail-link, .search-clear';
+                document.addEventListener('mousemove', function(e) {
+                    mx = e.clientX; my = e.clientY;
+                    const t = e.target;
+                    const interactive = !!(t && t.closest && t.closest(INTERACTIVE_SEL));
+                    document.body.classList.toggle('cursor-hover', interactive);
+                    ringScaleTarget = interactive ? 1.3 : 1;
+                });
+
+                // 融球：越靠近指针，被吸引得越明显
+                const wraps = document.querySelectorAll('.blob-wrap');
+                const blobState = Array.prototype.map.call(wraps, function() { return { x: 0, y: 0, tx: 0, ty: 0 }; });
+                coverSection.addEventListener('mousemove', function(e) {
+                    Array.prototype.forEach.call(wraps, function(w, i) {
+                        const r = w.getBoundingClientRect();
+                        const dx = (e.clientX - (r.left + r.width / 2)) / window.innerWidth;
+                        const dy = (e.clientY - (r.top + r.height / 2)) / window.innerHeight;
+                        const d = Math.sqrt(dx * dx + dy * dy);
+                        const pull = Math.max(0, 1 - d * 2.4);
+                        blobState[i].tx = dx * 70 * pull;
+                        blobState[i].ty = dy * 70 * pull;
+                    });
+                });
+                coverSection.addEventListener('mouseleave', function() {
+                    blobState.forEach(function(s) { s.tx = 0; s.ty = 0; });
+                });
+
+                // 点击封面任意处：从点击点扩散一圈螺旋光环
+                coverSection.addEventListener('click', function(e) {
+                    if (e.target.closest('button, a')) return;
+                    const el = document.createElement('div');
+                    el.className = 'click-ring';
+                    el.style.left = e.clientX + 'px';
+                    el.style.top = e.clientY + 'px';
+                    clickRings.appendChild(el);
+                    setTimeout(function() { el.remove(); }, 2700);
+                });
+
+                function loop(now) {
+                    rx += (mx - rx) * 0.16;
+                    ry += (my - ry) * 0.16;
+                    ringScale += (ringScaleTarget - ringScale) * 0.15;
+                    cursor.style.transform = 'translate(' + (rx - RING_SIZE / 2) + 'px, ' + (ry - RING_SIZE / 2) + 'px) scale(' + ringScale.toFixed(3) + ')';
+                    if (now - lastMapRender > 90) {
+                        lastMapRender = now;
+                        renderLiquidMap(now);
+                    }
+                    blobState.forEach(function(s, i) {
+                        s.x += (s.tx - s.x) * 0.06;
+                        s.y += (s.ty - s.y) * 0.06;
+                        wraps[i].style.transform = 'translate(' + s.x.toFixed(1) + 'px, ' + s.y.toFixed(1) + 'px)';
+                    });
+                    requestAnimationFrame(loop);
+                }
+                renderLiquidMap(0);
+                requestAnimationFrame(loop);
+            })();
 
             // ==================== DOM 引用 ====================
             const coverSection = document.getElementById("coverSection");
